@@ -1,0 +1,42 @@
+name: 🚀 Build and Release Opz-Order
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: 🎯 Build and Release
+    runs-on: ubuntu-latest
+    if: startsWith(github.event.head_commit.message, 'deploy:')  # 👈 只看最新一条 commit，且 deploy: 开头，且大小写敏感！
+
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🧹 Remove unnecessary files
+        run: |
+          rm -rf .github
+          rm -f .gitignore
+          rm -rf .git
+          rm -f README.md
+          find . -name ".DS_Store" -type f -delete
+          rm -f GEMINI.md
+          rm -f plugin.md
+
+      - name: 📦 Zip project
+        run: |
+          cd ../ && zip -r opz_order.zip opz_order && mv opz_order.zip opz_order
+
+      - name: 🚀 Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release v1.0.0
+          tag_name: v1.0.0
+          files: opz_order.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
